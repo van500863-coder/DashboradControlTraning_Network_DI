@@ -155,14 +155,14 @@ const stopDrag = () => { isDragging.value = false; };
               >
                 <img v-if="photoUrl" :src="photoUrl" draggable="false" class="absolute pointer-events-none max-w-none origin-center" :style="{ width: '100%', height: '100%', objectFit: 'cover', transform: `translate(${position.x}px, ${position.y}px) scale(${scale})` }"/>
                 <div v-else class="text-slate-400 text-sm font-bold text-center leading-tight">រូបថត<br>៤x៦</div>
-                <label v-if="!photoUrl" class="absolute inset-0 bg-black/60 text-white flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity print:hidden flex">
+                <label v-if="!photoUrl" class="absolute inset-0 bg-black/60 text-white flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity hide-on-print flex">
                   <ImageIcon class="w-6 h-6 mb-1" />
                   <span class="text-xs font-bold">បញ្ចូលរូប</span>
                   <input type="file" accept="image/*" class="hidden" @change="handlePhotoUpload" />
                 </label>
               </div>
               
-              <div v-if="photoUrl" class="absolute -bottom-16 w-[180px] bg-white p-3 rounded-xl shadow-xl border border-slate-200 flex flex-col gap-2 print:hidden opacity-0 group-hover:opacity-100 transition-opacity">
+              <div v-if="photoUrl" class="hide-on-print absolute -bottom-16 w-[180px] bg-white p-3 rounded-xl shadow-xl border border-slate-200 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                 <div class="flex items-center gap-2">
                   <input type="range" min="0.5" max="3" step="0.05" v-model="scale" class="flex-1 w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
                 </div>
@@ -170,7 +170,9 @@ const stopDrag = () => { isDragging.value = false; };
                   + ប្តូររូបថត <input type="file" accept="image/*" class="hidden" @change="handlePhotoUpload" />
                 </label>
               </div>
-              <div v-if="photoUrl" class="absolute -top-3 -right-3 bg-white p-1.5 rounded-full shadow-md text-slate-400 print:hidden pointer-events-none"><Move class="w-4 h-4" /></div>
+              <div v-if="photoUrl" class="hide-on-print absolute -top-3 -right-3 bg-white p-1.5 rounded-full shadow-md text-slate-400 pointer-events-none">
+                <Move class="w-4 h-4" />
+              </div>
             </div>
 
             <div class="text-center pb-2 w-1/3">
@@ -188,13 +190,19 @@ const stopDrag = () => { isDragging.value = false; };
 
 <style scoped>
 @media print { 
+  /* បង្ខំឱ្យលាក់រាល់ Control ទាំងអស់ពេល Print */
+  .hide-on-print, .print\:hidden {
+    display: none !important;
+  }
+
   @page { 
     size: A4 landscape; 
     margin: 0 !important; 
   } 
+
   html, body { 
-    width: 297mm !important; 
-    height: 210mm !important; 
+    width: 100% !important; 
+    height: 100% !important; 
     margin: 0 !important; 
     padding: 0 !important; 
     overflow: hidden !important; 
@@ -202,12 +210,13 @@ const stopDrag = () => { isDragging.value = false; };
     print-color-adjust: exact !important; 
     background-color: white !important;
   } 
+
+  /* ធ្វើឱ្យ Modal លាតពេញទំហំក្រដាស ហើយនៅចំកណ្តាលជានិច្ច */
   #cert-modal { 
-    position: absolute !important; 
-    top: 0 !important; 
-    left: 0 !important; 
-    width: 297mm !important; 
-    height: 210mm !important; 
+    position: fixed !important; 
+    inset: 0 !important;
+    width: 100vw !important; 
+    height: 100vh !important; 
     background: white !important; 
     margin: 0 !important; 
     padding: 0 !important; 
@@ -215,12 +224,14 @@ const stopDrag = () => { isDragging.value = false; };
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    z-index: 9999 !important;
   }
+
   #cert-container { 
     width: 297mm !important; 
     height: 210mm !important; 
-    /* កន្លែងនេះហើយដែលជួយរុញគែមពណ៌មាសឱ្យចូលក្នុងសងខាង ធ្វើឱ្យសល់ក្រដាសសជុំវិញស្អាត */
-    padding: 12mm 18mm !important; 
+    /* កែសម្រួល Padding ឱ្យស្មើគ្នាលើក្រោមឆ្វេងស្តាំ ដើម្បីឱ្យគែមពណ៌មាសនៅកណ្តាលល្អ */
+    padding: 12mm 15mm !important; 
     margin: 0 !important; 
     border: none !important; 
     box-shadow: none !important; 
